@@ -103,6 +103,13 @@ CloudFront rather than S3 website hosting.
   issuer and its website (defaults `Digital Credentials Commons`,
   `https://dccommons.org`). The emails name the same organization. The
   registry entry carries the same name: change the two together.
+- **`WelcomeUrl`**: the welcome site's URL, without a trailing slash (the
+  alpha's is `https://welcome.alpha.lcw.app`). The badge email's Share
+  feedback link opens `<WelcomeUrl>/feedback?from=badge-email`. Empty (the
+  default): the email has no feedback line.
+- **`TermsUrl`** / **`PrivacyUrl`**: the alpha terms of use and the privacy
+  notice, linked in the badge email's footer. Empty (the default) leaves
+  that link out.
 - **`DomainName`** / **`CertificateArn`** / **`HostedZoneId`**: the claim
   page's domain (default `issuer.lcw-sandbox.org`), its ACM certificate, and
   the Route 53 zone the alias records go in.

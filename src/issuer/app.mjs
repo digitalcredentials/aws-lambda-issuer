@@ -199,6 +199,18 @@ async function notify(event) {
   );
 
   const claimUrl = `${process.env.COLLECTION_PAGE_URL}/?name=${encodeURIComponent(name)}&token=${token}`;
+  // The welcome site's feedback page, which records ?from=badge-email as
+  // where the feedback was sent from. No welcome site, no feedback line.
+  const welcomeUrl = (process.env.WELCOME_URL ?? "").replace(/\/+$/, "");
+  const feedbackUrl = welcomeUrl ? `${welcomeUrl}/feedback?from=badge-email` : "";
+  // The footer: who sends this, the terms and the privacy notice when the
+  // deployment has them, and why the email came. "Ask for the badge", not
+  // "sign up": someone given the shared claim code may have no account.
+  const termsUrl = process.env.TERMS_URL ?? "";
+  const privacyUrl = process.env.PRIVACY_URL ?? "";
+  const hosted = `${ORG_NAME}, hosted by Strada Education Foundation`;
+  const why = "You're getting this because this address was used to ask for the LCW Alpha Testing Badge.";
+  const footLink = (url, label) => ` &middot; <a href="${escapeHtml(url)}" style="color:#6b7280;">${label}</a>`;
   await ses.send(
     new SendEmailCommand({
       FromEmailAddress: process.env.NOTIFY_FROM_EMAIL,
@@ -207,26 +219,39 @@ async function notify(event) {
         Simple: {
           Subject: { Data: "Your LCW Alpha Testing Badge is ready" },
           Body: {
-            // The same wording in both versions; the sign-off is the HTML
-            // layout's footer
+            // The same wording in both versions, footer included
             Text: {
               Data:
-                `Hi ${name}, your LCW Alpha Testing Badge is ready. Open the link and choose Add to Web Wallet to add it to your Learner Credential Wallet.\n\n` +
+                `Hi ${name}, thanks for testing the Learner Credential Wallet alpha. Your LCW Alpha Testing Badge is ready.\n\n` +
+                `Press Get my badge, then choose Add to Web Wallet. Do this in the browser where you use your wallet.\n\n` +
                 `Get my badge: ${claimUrl}\n\n` +
-                `If Add to Web Wallet doesn't show your wallet, sign in to your wallet, choose Settings → Enable browser wallet, and open this link again.\n\n` +
+                `Don't see your wallet? Sign in to your wallet in the same browser, go to Settings and choose Enable browser wallet, then press Get my badge again.\n\n` +
                 `This badge is for testing the alpha. It doesn't certify any skill or achievement.\n\n` +
-                `${ORG_NAME} · Learner Credential Wallet`,
+                (feedbackUrl ? `How did it go? Tell us: ${feedbackUrl}\n\n` : "") +
+                `${hosted}.` +
+                (termsUrl ? ` Alpha terms of use: ${termsUrl}` : "") +
+                (privacyUrl ? ` Privacy notice: ${privacyUrl}` : "") +
+                ` ${why}`,
             },
             Html: {
               Data: emailHtml({
                 title: "Your LCW Alpha Testing Badge is ready",
                 paragraphs: [
-                  `Hi ${escapeHtml(name)}, your LCW Alpha Testing Badge is ready. Open the link and choose Add to Web Wallet to add it to your Learner Credential Wallet.`,
+                  `Hi ${escapeHtml(name)}, thanks for testing the Learner Credential Wallet alpha. Your LCW Alpha Testing Badge is ready.`,
+                  `Press Get my badge, then choose Add to Web Wallet. Do this in the browser where you use your wallet.`,
                 ],
                 button: { label: "Get my badge", url: claimUrl },
                 after:
-                  `<p>If Add to Web Wallet doesn&#39;t show your wallet, sign in to your wallet, choose Settings &rarr; Enable browser wallet, and open this link again.</p>` +
-                  `<p>This badge is for testing the alpha. It doesn&#39;t certify any skill or achievement.</p>`,
+                  `<p>Don&#39;t see your wallet? Sign in to your wallet in the same browser, go to Settings and choose Enable browser wallet, then press Get my badge again.</p>` +
+                  `<p>This badge is for testing the alpha. It doesn&#39;t certify any skill or achievement.</p>` +
+                  (feedbackUrl
+                    ? `<p>How did it go? Tell us: <a href="${escapeHtml(feedbackUrl)}" style="font-weight:600;">Share feedback</a></p>`
+                    : ""),
+                footer:
+                  escapeHtml(hosted) +
+                  (termsUrl ? footLink(termsUrl, "Alpha terms of use") : "") +
+                  (privacyUrl ? footLink(privacyUrl, "Privacy notice") : "") +
+                  `. ${escapeHtml(why)}`,
               }),
             },
           },
