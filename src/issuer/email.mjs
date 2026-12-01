@@ -1,8 +1,6 @@
 // The HTML layout every email from this service shares: the organisation's
 // logo and name at the top, a heading, paragraphs, one button-styled link,
 // and a footer. Email-client HTML, so tables and inline styles only.
-// (The issuer function carries an identical copy; the two functions are
-// packaged separately.)
 
 export const ORG_NAME = process.env.ORG_NAME ?? "Digital Credentials Commons";
 export const LOGO_URL =
@@ -13,8 +11,9 @@ export function escapeHtml(text) {
 }
 
 // `paragraphs` are HTML strings (escape untrusted text with escapeHtml);
-// `button` is { label, url }; `after` is HTML placed under the button.
-export function emailHtml({ title, paragraphs, button, after = "" }) {
+// `button` is { label, url }; `after` is HTML placed under the button;
+// `footer` is the HTML of the line under the rule.
+export function emailHtml({ title, paragraphs, button, after = "", footer }) {
   return (
     `<!doctype html><html><body style="margin:0;padding:0;background:#f3f4f6;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1f2937;">` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;padding:24px 0;"><tr><td align="center">` +
@@ -29,7 +28,7 @@ export function emailHtml({ title, paragraphs, button, after = "" }) {
       : "") +
     after +
     `</td></tr>` +
-    `<tr><td style="padding:16px 32px;border-top:1px solid #e5e7eb;font-size:13px;color:#6b7280;">${escapeHtml(ORG_NAME)} &middot; Learner Credential Wallet</td></tr>` +
+    `<tr><td style="padding:16px 32px;border-top:1px solid #e5e7eb;font-size:13px;color:#6b7280;">${footer ?? `${escapeHtml(ORG_NAME)} &middot; Learner Credential Wallet`}</td></tr>` +
     `</table></td></tr></table></body></html>`
   );
 }

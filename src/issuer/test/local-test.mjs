@@ -14,6 +14,9 @@ process.env.ISSUER_SEED = "5b".repeat(32);
 process.env.TABLE_NAME = "exchanges-test";
 process.env.COLLECTION_PAGE_URL = "https://issuer.example.com";
 process.env.NOTIFY_FROM_EMAIL = "issuer@example.com";
+process.env.WELCOME_URL = "https://welcome.example.com";
+process.env.TERMS_URL = "https://welcome.example.com/terms";
+process.env.PRIVACY_URL = "https://welcome.example.com/privacy";
 process.env.CLAIM_CODE = "TEST-CODE";
 process.env.WALLET_API_BASE = "https://api.example.com";
 const CODE = "TEST-CODE";
@@ -141,7 +144,8 @@ check("the badge names its issuer Digital Credentials Commons",
     credential?.issuer?.name === "Digital Credentials Commons" && credential?.issuer?.url === "https://dccommons.org");
 // The badge's wording (issue #18), and the words it must not carry
 const achievement = credential?.credentialSubject?.achievement;
-const FORBIDDEN = /sandbox|\bDID\b|CHAPI|VC API|DIDAuth/i;
+// "DID" is matched in capitals only: the email's "How did it go?" is not it
+const FORBIDDEN = { test: (text) => /sandbox|CHAPI|VC API|DIDAuth/i.test(text) || /\bDIDs?\b/.test(text) };
 check("the badge is named LCW Alpha Testing Badge", credential?.name === "LCW Alpha Testing Badge" &&
     achievement?.name === "LCW Alpha Testing Badge");
 check("the badge carries the agreed description and criteria",
@@ -205,16 +209,29 @@ const emailHtmlBody = sent?.Content?.Simple?.Body?.Html?.Data ?? "";
 check("the email's subject is the agreed one",
     sent?.Content?.Simple?.Subject?.Data === "Your LCW Alpha Testing Badge is ready");
 check("the plain-text email carries the agreed wording", emailText ===
-    "Hi Grace Hopper, your LCW Alpha Testing Badge is ready. Open the link and choose Add to Web Wallet to add it to your Learner Credential Wallet.\n\n" +
+    "Hi Grace Hopper, thanks for testing the Learner Credential Wallet alpha. Your LCW Alpha Testing Badge is ready.\n\n" +
+    "Press Get my badge, then choose Add to Web Wallet. Do this in the browser where you use your wallet.\n\n" +
     `Get my badge: https://issuer.example.com/?name=Grace%20Hopper&token=${linkToken}\n\n` +
-    "If Add to Web Wallet doesn't show your wallet, sign in to your wallet, choose Settings → Enable browser wallet, and open this link again.\n\n" +
+    "Don't see your wallet? Sign in to your wallet in the same browser, go to Settings and choose Enable browser wallet, then press Get my badge again.\n\n" +
     "This badge is for testing the alpha. It doesn't certify any skill or achievement.\n\n" +
-    "Digital Credentials Commons · Learner Credential Wallet");
+    "How did it go? Tell us: https://welcome.example.com/feedback?from=badge-email\n\n" +
+    "Digital Credentials Commons, hosted by Strada Education Foundation. Alpha terms of use: https://welcome.example.com/terms" +
+    " Privacy notice: https://welcome.example.com/privacy" +
+    " You're getting this because this address was used to ask for the LCW Alpha Testing Badge.");
 check("the HTML email has the Get my badge button and the same sentences",
     emailHtmlBody.includes(">Get my badge</a>") &&
-    emailHtmlBody.includes("Hi Grace Hopper, your LCW Alpha Testing Badge is ready.") &&
-    emailHtmlBody.includes("This badge is for testing the alpha.") &&
-    emailHtmlBody.includes("Digital Credentials Commons &middot; Learner Credential Wallet"));
+    emailHtmlBody.includes("Hi Grace Hopper, thanks for testing the Learner Credential Wallet alpha. Your LCW Alpha Testing Badge is ready.") &&
+    emailHtmlBody.includes("Press Get my badge, then choose Add to Web Wallet. Do this in the browser where you use your wallet.") &&
+    emailHtmlBody.includes("Don&#39;t see your wallet? Sign in to your wallet in the same browser, go to Settings and choose Enable browser wallet, then press Get my badge again.") &&
+    emailHtmlBody.includes("This badge is for testing the alpha."));
+check("the HTML email links the feedback page as sent from the badge email",
+    emailHtmlBody.includes('How did it go? Tell us: <a href="https://welcome.example.com/feedback?from=badge-email"') &&
+    emailHtmlBody.includes(">Share feedback</a>"));
+check("the HTML email ends with the footer and its two links",
+    emailHtmlBody.includes('Digital Credentials Commons, hosted by Strada Education Foundation &middot; <a href="https://welcome.example.com/terms"') &&
+    emailHtmlBody.includes(">Alpha terms of use</a> &middot; <a href=\"https://welcome.example.com/privacy\"") &&
+    emailHtmlBody.includes(">Privacy notice</a>. You&#39;re getting this because this address was used to ask for the LCW Alpha Testing Badge.") &&
+    !emailHtmlBody.includes("&middot; Learner Credential Wallet"));
 check("the email avoids the excluded words",
     !FORBIDDEN.test(emailText) && !FORBIDDEN.test(emailHtmlBody.replace(/<[^>]+>/g, " ")));
 

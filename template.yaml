@@ -38,6 +38,21 @@ Parameters:
     Type: String
     Description: The issuer organization's website, carried in the badge.
     Default: https://dccommons.org
+  WelcomeUrl:
+    Type: String
+    Description: >
+      The welcome site's URL, without a trailing slash. The badge email
+      links its feedback page (/feedback?from=badge-email). Empty: the email
+      has no feedback line.
+    Default: ''
+  TermsUrl:
+    Type: String
+    Description: The alpha terms of use, linked in the badge email's footer. Empty leaves the link out.
+    Default: ''
+  PrivacyUrl:
+    Type: String
+    Description: The privacy notice, linked in the badge email's footer. Empty leaves the link out.
+    Default: ''
   DomainName:
     Type: String
     Description: Domain for the collection page.
@@ -109,6 +124,9 @@ Resources:
           ISSUER_NAME: !Ref IssuerName
           ISSUER_URL: !Ref IssuerUrl
           ORG_NAME: !Ref IssuerName
+          WELCOME_URL: !Ref WelcomeUrl
+          TERMS_URL: !Ref TermsUrl
+          PRIVACY_URL: !Ref PrivacyUrl
           TABLE_NAME: !Ref ExchangesTable
           COLLECTION_PAGE_URL: !Sub https://${DomainName}
           NOTIFY_FROM_EMAIL: !Ref NotifyFromEmail
