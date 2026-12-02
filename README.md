@@ -86,6 +86,17 @@ type was specified in the request". The page must be served over HTTPS (CHAPI
 requires a secure context), which is why the template fronts the bucket with
 CloudFront rather than S3 website hosting.
 
+The page names the web wallet in its CHAPI request
+(`recommendedHandlerOrigins`, from the build setting `VITE_WALLET_URL`). The
+wallet chooser otherwise lists only the wallets enabled in that browser, and
+shows "your browser has unregistered your credential wallet" when there is
+none: in a browser where the wallet was never enabled, in another browser
+than the one it was enabled in (a mail app's own browser, for one), or in
+Safari once it has deleted the record, which its tracking prevention does
+after seven days of use without a visit to the chooser's site. A wallet the
+page names is listed all the same, as "Recommended by" this page, and
+choosing it enables it there. Without `VITE_WALLET_URL` the page names none.
+
 ## Parameters
 
 - **`IssuerSeed`** (NoEcho, required): 64-char hex seed for the issuer's
@@ -125,7 +136,10 @@ sam build
 sam deploy --guided   # pass IssuerSeed; later deploys reuse it
 
 cd collection-page
-echo "VITE_EXCHANGE_API=<ExchangeApi output>" > .env.production
+cat > .env.production <<'ENV'
+VITE_EXCHANGE_API=<ExchangeApi output>
+VITE_WALLET_URL=<the web wallet's address, e.g. https://lcw-sandbox.org>
+ENV
 npm install && npm run build
 aws s3 sync dist/ s3://<CollectionPageBucket output>/ --delete
 aws cloudfront create-invalidation --distribution-id <CollectionPageDistributionId output> --paths "/*"
