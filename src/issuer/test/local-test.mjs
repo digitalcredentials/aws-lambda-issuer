@@ -210,7 +210,7 @@ check("the email's subject is the agreed one",
     sent?.Content?.Simple?.Subject?.Data === "Your LCW Alpha Testing Badge is ready");
 check("the plain-text email carries the agreed wording", emailText ===
     "Hi Grace Hopper, thanks for testing the Learner Credential Wallet alpha. Your LCW Alpha Testing Badge is ready.\n\n" +
-    "Press Get my badge, then choose Add to Web Wallet. Do this in the browser where you use your wallet.\n\n" +
+    "Press Get my badge, then choose Add to Learner Credential Web Wallet. Do this in the browser where you use your wallet.\n\n" +
     `Get my badge: https://issuer.example.com/?name=Grace%20Hopper&token=${linkToken}\n\n` +
     "Don't see your wallet? Sign in to your wallet in the same browser, go to Settings and choose Enable browser wallet, then press Get my badge again.\n\n" +
     "This badge is for testing the alpha. It doesn't certify any skill or achievement.\n\n" +
@@ -221,7 +221,7 @@ check("the plain-text email carries the agreed wording", emailText ===
 check("the HTML email has the Get my badge button and the same sentences",
     emailHtmlBody.includes(">Get my badge</a>") &&
     emailHtmlBody.includes("Hi Grace Hopper, thanks for testing the Learner Credential Wallet alpha. Your LCW Alpha Testing Badge is ready.") &&
-    emailHtmlBody.includes("Press Get my badge, then choose Add to Web Wallet. Do this in the browser where you use your wallet.") &&
+    emailHtmlBody.includes("Press Get my badge, then choose Add to Learner Credential Web Wallet. Do this in the browser where you use your wallet.") &&
     emailHtmlBody.includes("Don&#39;t see your wallet? Sign in to your wallet in the same browser, go to Settings and choose Enable browser wallet, then press Get my badge again.") &&
     emailHtmlBody.includes("This badge is for testing the alpha."));
 check("the HTML email links the feedback page as sent from the badge email",

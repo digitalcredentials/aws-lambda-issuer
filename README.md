@@ -72,13 +72,13 @@ badge and for the claim code: **Continue to claim** proceeds in this browser, or
 notifications endpoint emails back to this page with the name as a `?name=`
 query parameter. Opened with a name, it shows the badge card for that name
 with three claim options, each creating an exchange (passing the name along, so
-the issued credential's subject carries it). **Add to Web Wallet** sends this
-window to the web wallet with a claim link
+the issued credential's subject carries it). **Add to Learner Credential
+Web Wallet** sends this window to the web wallet with a claim link
 (`<VITE_WALLET_URL>/#/request?issuer=…&vc_request_url=…&challenge=…&auth_type=bearer`):
 the wallet asks the person, runs the exchange at `vc_request_url` itself, and
 shows the badge in the wallet. There is no wallet chooser and no second
 window, so it works where those do not (a mail app's own browser, for one).
-**Add to Mobile Wallet** builds the
+**Add to Learner Credential Mobile Wallet** builds the
 [Learner Credential Wallet app](https://github.com/openwallet-foundation-labs/learner-credential-wallet)'s
 request deep link, which has the same parameters
 (`https://lcw.app/request?issuer=…&vc_request_url=…&challenge=…&auth_type=bearer`),
@@ -93,8 +93,8 @@ requires a secure context), which is why the template fronts the bucket with
 CloudFront rather than S3 website hosting.
 
 Without the build setting `VITE_WALLET_URL` the page does not know the web
-wallet's address: Add to Web Wallet then opens the wallet chooser, and
-Choose a different wallet is not shown.
+wallet's address: Add to Learner Credential Web Wallet then opens the
+wallet chooser, and Choose a different wallet is not shown.
 
 The page also names the web wallet in its CHAPI request
 (`recommendedHandlerOrigins`, from the same setting). The
