@@ -4,6 +4,23 @@ import QRCode from 'qrcode'
 
 // This stack's API (the ExchangeApi output), baked in at build time.
 const API = (import.meta.env.VITE_EXCHANGE_API ?? '').replace(/\/+$/, '')
+// The web wallet the badge is for (its address, e.g. https://lcw-sandbox.org),
+// baked in at build time. The page names it in its request, so the browser's
+// wallet chooser lists it even in a browser where it was never enabled, or
+// where the browser has since deleted that record (Safari does after seven
+// days of use without a visit to the chooser's site); choosing it there
+// enables it.
+// Unset, or not an address: the chooser lists only the wallets already
+// enabled in the browser.
+const WALLET_ORIGIN = originOf(import.meta.env.VITE_WALLET_URL)
+
+function originOf(address: string | undefined): string | null {
+  try {
+    return address ? new URL(address).origin : null
+  } catch {
+    return null
+  }
+}
 const WORKFLOW = 'lcw-sandbox-badge'
 const BADGE_IMAGE = 'https://digitalcredentials.github.io/badge-assets/lcw-exp.png'
 const BADGE_NAME = 'LCW Alpha Testing Badge'
@@ -303,7 +320,11 @@ function ClaimCard({ request, onRefused }: { request: Claim; onRefused: () => vo
         (navigator as unknown as { credentialsPolyfill?: { credentials: CredentialsContainer } })
           .credentialsPolyfill?.credentials ?? navigator.credentials
       const result = await credentials.get({
-        web: { VerifiablePresentation: verifiablePresentationRequest }
+        web: {
+          VerifiablePresentation: verifiablePresentationRequest,
+          // CHAPI's own option, beside the request and not part of it
+          ...(WALLET_ORIGIN && { recommendedHandlerOrigins: [WALLET_ORIGIN] })
+        }
       } as CredentialRequestOptions)
 
       if (!result) {
@@ -370,9 +391,20 @@ function ClaimCard({ request, onRefused }: { request: Claim; onRefused: () => vo
       )}
       {!done && (
         <p style={styles.note}>
-          Add to Web Wallet needs your wallet enabled in this browser. If you
-          haven&#39;t done that yet, sign in to your wallet and choose Settings →
-          Enable browser wallet. Add to Mobile Wallet opens the{' '}
+          {WALLET_ORIGIN ? (
+            // The chooser lists the wallet whether or not it is enabled here
+            <>
+              Add to Web Wallet opens your browser&#39;s wallet chooser. Choose
+              your wallet from the list, and sign in if it asks you to.
+            </>
+          ) : (
+            <>
+              Add to Web Wallet needs your wallet enabled in this browser. If you
+              haven&#39;t done that yet, sign in to your wallet and choose Settings →
+              Enable browser wallet.
+            </>
+          )}{' '}
+          Add to Mobile Wallet opens the{' '}
           <a href="https://lcw.app" style={{ color: '#4f46e5' }}>Learner Credential Wallet app</a>.
         </p>
       )}
