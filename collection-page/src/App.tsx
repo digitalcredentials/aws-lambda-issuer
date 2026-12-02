@@ -5,17 +5,27 @@ import QRCode from 'qrcode'
 // This stack's API (the ExchangeApi output), baked in at build time.
 const API = (import.meta.env.VITE_EXCHANGE_API ?? '').replace(/\/+$/, '')
 // The web wallet the badge is for (its address, e.g. https://lcw-sandbox.org),
-// baked in at build time. Add to Web Wallet sends the person to it with a
-// claim link, in this window: the wallet collects the badge itself, with no
-// wallet chooser and no second window, so it works where those do not (a
-// mail app's own browser, for one) and the person ends up in their wallet.
+// baked in at build time. The first button (WEB_LABEL) sends the person to
+// it with a claim link, in this window: the wallet collects the badge
+// itself, with no wallet chooser and no second window, so it works where
+// those do not (a mail app's own browser, for one) and the person ends up
+// in their wallet.
 // The wallet chooser (CHAPI) is the second choice, Choose a different
 // wallet; the page names this wallet in that request too, so the chooser
 // lists it even in a browser where it was never enabled, and choosing it
 // there enables it.
-// Unset, or not an address: Add to Web Wallet opens the chooser, which then
+// Unset, or not an address: the first button opens the chooser, which then
 // lists only the wallets already enabled in the browser.
 const WALLET_ORIGIN = originOf(import.meta.env.VITE_WALLET_URL)
+// The two buttons' labels, which name the wallet each one adds the badge to.
+// The note under the buttons and the badge email (src/issuer/app.mjs) quote
+// them, and so does the web wallet's "badge sent" message: change them
+// together. A no-break space joins "Web Wallet" and "Mobile Wallet": a
+// label takes two lines on a phone, and then breaks before the wallet's
+// kind and not inside it, which would leave "Wallet" alone on the second
+// line.
+const WEB_LABEL = 'Add to Learner Credential Web\u00A0Wallet'
+const MOBILE_LABEL = 'Add to Learner Credential Mobile\u00A0Wallet'
 
 function originOf(address: string | undefined): string | null {
   try {
@@ -402,10 +412,10 @@ function ClaimCard({ request, onRefused }: { request: Claim; onRefused: () => vo
       {!done && (
         <>
           <button style={styles.button} onClick={WALLET_ORIGIN ? addToWebWallet : claim} disabled={busy}>
-            {busy ? 'Working…' : 'Add to Web Wallet'}
+            {busy ? 'Working…' : WEB_LABEL}
           </button>
           <button style={styles.secondaryButton} onClick={addToMobileWallet} disabled={busy}>
-            Add to Mobile Wallet
+            {MOBILE_LABEL}
           </button>
           {WALLET_ORIGIN && (
             <button style={styles.linkButton} onClick={claim} disabled={busy}>
@@ -441,18 +451,15 @@ function ClaimCard({ request, onRefused }: { request: Claim; onRefused: () => vo
       {!done && (
         <p style={styles.note}>
           {WALLET_ORIGIN ? (
-            <>
-              Add to Web Wallet opens your Learner Credential Wallet in this
-              window.
-            </>
+            <>{WEB_LABEL} opens your web wallet in this window.</>
           ) : (
             <>
-              Add to Web Wallet needs your wallet enabled in this browser. If you
+              {WEB_LABEL} needs your wallet enabled in this browser. If you
               haven&#39;t done that yet, sign in to your wallet and choose Settings →
               Enable browser wallet.
             </>
           )}{' '}
-          Add to Mobile Wallet opens the{' '}
+          {MOBILE_LABEL} opens the{' '}
           <a href="https://lcw.app" style={{ color: '#4f46e5' }}>Learner Credential Wallet app</a>.
           {WALLET_ORIGIN && <> Choose a different wallet opens your browser&#39;s wallet chooser.</>}
         </p>
