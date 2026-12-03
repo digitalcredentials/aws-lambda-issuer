@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import * as polyfill from 'credential-handler-polyfill'
-import QRCode from 'qrcode'
 
 // This stack's API (the ExchangeApi output), baked in at build time.
 const API = (import.meta.env.VITE_EXCHANGE_API ?? '').replace(/\/+$/, '')
@@ -17,15 +16,16 @@ const API = (import.meta.env.VITE_EXCHANGE_API ?? '').replace(/\/+$/, '')
 // Unset, or not an address: the first button opens the chooser, which then
 // lists only the wallets already enabled in the browser.
 const WALLET_ORIGIN = originOf(import.meta.env.VITE_WALLET_URL)
-// The two buttons' labels, which name the wallet each one adds the badge to.
+// The first button's label, which names the wallet it adds the badge to.
 // The note under the buttons and the badge email (src/issuer/app.mjs) quote
-// them, and so does the web wallet's "badge sent" message: change them
-// together. A no-break space joins "Web Wallet" and "Mobile Wallet": a
-// label takes two lines on a phone, and then breaks before the wallet's
-// kind and not inside it, which would leave "Wallet" alone on the second
-// line.
+// it, and so does the web wallet's "badge sent" message: change them
+// together. A no-break space joins "Web Wallet": the label takes two lines
+// on a narrow phone, and then breaks before "Web Wallet" and not inside it,
+// which would leave "Wallet" alone on the second line.
+// There is no button for the Learner Credential Wallet mobile app: the app
+// picks up a claim link only when it is already open and unlocked, and
+// otherwise the claim is lost (issue 35).
 const WEB_LABEL = 'Add to Learner Credential Web\u00A0Wallet'
-const MOBILE_LABEL = 'Add to Learner Credential Mobile\u00A0Wallet'
 
 function originOf(address: string | undefined): string | null {
   try {
@@ -250,14 +250,13 @@ function NamePrompt({ onContinue }: { onContinue: (claim: Claim) => void }) {
   )
 }
 
-// The claim card for a name: the CHAPI and QR flows both use the exchange
-// URL the server returns.
+// The claim card for a name: the claim link and the CHAPI flow both use the
+// exchange URL the server returns.
 function ClaimCard({ request, onRefused }: { request: Claim; onRefused: () => void }) {
   const { name, access } = request
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
-  const [mobile, setMobile] = useState<{ link: string; qr: string; exchangeUrl: string } | null>(null)
 
   // Whether the issuer has issued the badge for an exchange: the page says
   // the badge was added only when this is so, whatever the wallet returned
@@ -265,22 +264,6 @@ function ClaimCard({ request, onRefused }: { request: Claim; onRefused: () => vo
     const res = await fetch(exchangeUrl)
     return res.ok && (await res.json()).state === 'complete'
   }
-
-  // The mobile app finishes the claim on the phone, so while its QR code is
-  // shown the page asks the issuer every few seconds whether it is done
-  useEffect(() => {
-    if (!mobile || done) {
-      return
-    }
-    const timer = setInterval(() => {
-      exchangeComplete(mobile.exchangeUrl).then((complete) => {
-        if (complete) {
-          setDone(true)
-        }
-      }, () => undefined)
-    }, 3000)
-    return () => clearInterval(timer)
-  }, [mobile, done])
 
   async function createExchange() {
     const res = await fetch(`${API}/workflows/${WORKFLOW}/exchanges`, {
@@ -294,9 +277,9 @@ function ClaimCard({ request, onRefused }: { request: Claim; onRefused: () => vo
     return res.json()
   }
 
-  // A request link for an exchange: the Learner Credential Wallet app's
-  // parameters, which the web wallet's claim link takes too. `to` is the
-  // wallet's request address.
+  // A request link for an exchange, with the parameters the web wallet's
+  // claim link takes (the Learner Credential Wallet app's request link has
+  // the same ones). `to` is the wallet's request address.
   function requestLink(to: string, exchange: { id: string; verifiablePresentationRequest: { challenge: string } }): string {
     return (
       to +
@@ -307,31 +290,12 @@ function ClaimCard({ request, onRefused }: { request: Claim; onRefused: () => vo
     )
   }
 
-  // The mobile LCW app claims through its request deep link: it signs a
-  // DIDAuth presentation over the challenge and POSTs it to vc_request_url.
-  async function addToMobileWallet() {
-    setBusy(true)
-    setError('')
-    setMobile(null)
-    try {
-      const exchange = await createExchange()
-      const link = requestLink('https://lcw.app/request', exchange)
-      const qr = await QRCode.toDataURL(link, { width: 220, margin: 1 })
-      setMobile({ link, qr, exchangeUrl: exchange.id })
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  // The web wallet claims through the same link at its own address: this
+  // The web wallet claims through a request link at its own address: this
   // window goes to the wallet, which asks the person, runs the exchange at
   // vc_request_url, and shows the badge in the wallet.
   async function addToWebWallet() {
     setBusy(true)
     setError('')
-    setMobile(null)
     try {
       window.location.assign(requestLink(`${WALLET_ORIGIN}/#/request`, await createExchange()))
       // Left busy: the window is on its way to the wallet
@@ -414,28 +378,12 @@ function ClaimCard({ request, onRefused }: { request: Claim; onRefused: () => vo
           <button style={styles.button} onClick={WALLET_ORIGIN ? addToWebWallet : claim} disabled={busy}>
             {busy ? 'Working…' : WEB_LABEL}
           </button>
-          <button style={styles.secondaryButton} onClick={addToMobileWallet} disabled={busy}>
-            {MOBILE_LABEL}
-          </button>
           {WALLET_ORIGIN && (
             <button style={styles.linkButton} onClick={claim} disabled={busy}>
               Choose a different wallet
             </button>
           )}
         </>
-      )}
-      {mobile && !done && (
-        <div style={{ marginTop: 14 }}>
-          <img src={mobile.qr} alt="QR code for the mobile claim link" style={{ width: 180, height: 180 }} />
-          <p style={{ ...styles.note, marginTop: 4 }}>
-            Scan with your phone&#39;s camera, or if you&#39;re reading this on
-            your phone,{' '}
-            <a href={mobile.link} style={{ color: '#4f46e5' }}>
-              open it in the Learner Credential Wallet app
-            </a>
-            . The link is valid for 15 minutes.
-          </p>
-        </div>
       )}
       {done && (
         <p style={styles.success}>
@@ -458,9 +406,7 @@ function ClaimCard({ request, onRefused }: { request: Claim; onRefused: () => vo
               haven&#39;t done that yet, sign in to your wallet and choose Settings →
               Enable browser wallet.
             </>
-          )}{' '}
-          {MOBILE_LABEL} opens the{' '}
-          <a href="https://lcw.app" style={{ color: '#4f46e5' }}>Learner Credential Wallet app</a>.
+          )}
           {WALLET_ORIGIN && <> Choose a different wallet opens your browser&#39;s wallet chooser.</>}
         </p>
       )}

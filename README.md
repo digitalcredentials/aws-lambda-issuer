@@ -71,19 +71,14 @@ exchange replays its result idempotently; exchanges expire after 15 minutes
 badge and for the claim code: **Continue to claim** proceeds in this browser, or an email address turns it into a mailed claim link, which the
 notifications endpoint emails back to this page with the name as a `?name=`
 query parameter. Opened with a name, it shows the badge card for that name
-with three claim options, each creating an exchange (passing the name along, so
+with two claim options, each creating an exchange (passing the name along, so
 the issued credential's subject carries it). **Add to Learner Credential
 Web Wallet** sends this window to the web wallet with a claim link
 (`<VITE_WALLET_URL>/#/request?issuer=…&vc_request_url=…&challenge=…&auth_type=bearer`):
 the wallet asks the person, runs the exchange at `vc_request_url` itself, and
 shows the badge in the wallet. There is no wallet chooser and no second
 window, so it works where those do not (a mail app's own browser, for one).
-**Add to Learner Credential Mobile Wallet** builds the
-[Learner Credential Wallet app](https://github.com/openwallet-foundation-labs/learner-credential-wallet)'s
-request deep link, which has the same parameters
-(`https://lcw.app/request?issuer=…&vc_request_url=…&challenge=…&auth_type=bearer`),
-shown as a QR code to scan plus a tappable link for phones. **Choose a
-different wallet** hands the presentation request to the wallet the person
+**Choose a different wallet** hands the presentation request to the wallet the person
 picks in the browser's wallet chooser ([CHAPI](https://chapi.io/)). The CHAPI call
 goes through `navigator.credentialsPolyfill.credentials.get` rather than
 `navigator.credentials.get`, which password-manager extensions (e.g.
@@ -91,6 +86,13 @@ goes through `navigator.credentialsPolyfill.credentials.get` rather than
 type was specified in the request". The page must be served over HTTPS (CHAPI
 requires a secure context), which is why the template fronts the bucket with
 CloudFront rather than S3 website hosting.
+
+The page has no button for the
+[Learner Credential Wallet mobile app](https://github.com/openwallet-foundation-labs/learner-credential-wallet).
+It had one until the alpha (issue 35): the app picks up a claim link only
+when it is already open and unlocked, and otherwise the claim is lost.
+The claim link's parameters are still the app's request link's
+(`https://lcw.app/request?issuer=…&vc_request_url=…&challenge=…&auth_type=bearer`).
 
 Without the build setting `VITE_WALLET_URL` the page does not know the web
 wallet's address: Add to Learner Credential Web Wallet then opens the
