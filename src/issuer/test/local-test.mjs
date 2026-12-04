@@ -215,7 +215,7 @@ check("the plain-text email carries the agreed wording", emailText ===
     "Don't see your wallet? Sign in to your wallet in the same browser, go to Settings and choose Enable browser wallet, then press Get my badge again.\n\n" +
     "This badge is for testing the alpha. It doesn't certify any skill or achievement.\n\n" +
     "How did it go? Tell us: https://welcome.example.com/feedback?from=badge-email\n\n" +
-    "Digital Credentials Commons, hosted by Strada Education Foundation. Alpha terms of use: https://welcome.example.com/terms" +
+    "Digital Credentials Commons. Alpha terms of use: https://welcome.example.com/terms" +
     " Privacy notice: https://welcome.example.com/privacy" +
     " You're getting this because this address was used to ask for the LCW Alpha Testing Badge.");
 check("the HTML email has the Get my badge button and the same sentences",
@@ -228,7 +228,7 @@ check("the HTML email links the feedback page as sent from the badge email",
     emailHtmlBody.includes('How did it go? Tell us: <a href="https://welcome.example.com/feedback?from=badge-email"') &&
     emailHtmlBody.includes(">Share feedback</a>"));
 check("the HTML email ends with the footer and its two links",
-    emailHtmlBody.includes('Digital Credentials Commons, hosted by Strada Education Foundation &middot; <a href="https://welcome.example.com/terms"') &&
+    emailHtmlBody.includes('Digital Credentials Commons &middot; <a href="https://welcome.example.com/terms"') &&
     emailHtmlBody.includes(">Alpha terms of use</a> &middot; <a href=\"https://welcome.example.com/privacy\"") &&
     emailHtmlBody.includes(">Privacy notice</a>. You&#39;re getting this because this address was used to ask for the LCW Alpha Testing Badge.") &&
     !emailHtmlBody.includes("&middot; Learner Credential Wallet"));
