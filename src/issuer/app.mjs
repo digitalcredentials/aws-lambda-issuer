@@ -208,7 +208,7 @@ async function notify(event) {
   // "sign up": someone given the shared claim code may have no account.
   const termsUrl = process.env.TERMS_URL ?? "";
   const privacyUrl = process.env.PRIVACY_URL ?? "";
-  const hosted = `${ORG_NAME}, hosted by Strada Education Foundation`;
+  const sender = ORG_NAME;
   const why = "You're getting this because this address was used to ask for the LCW Alpha Testing Badge.";
   const footLink = (url, label) => ` &middot; <a href="${escapeHtml(url)}" style="color:#6b7280;">${label}</a>`;
   await ses.send(
@@ -228,7 +228,7 @@ async function notify(event) {
                 `Don't see your wallet? Sign in to your wallet in the same browser, go to Settings and choose Enable browser wallet, then press Get my badge again.\n\n` +
                 `This badge is for testing the alpha. It doesn't certify any skill or achievement.\n\n` +
                 (feedbackUrl ? `How did it go? Tell us: ${feedbackUrl}\n\n` : "") +
-                `${hosted}.` +
+                `${sender}.` +
                 (termsUrl ? ` Alpha terms of use: ${termsUrl}` : "") +
                 (privacyUrl ? ` Privacy notice: ${privacyUrl}` : "") +
                 ` ${why}`,
@@ -248,7 +248,7 @@ async function notify(event) {
                     ? `<p>How did it go? Tell us: <a href="${escapeHtml(feedbackUrl)}" style="font-weight:600;">Share feedback</a></p>`
                     : ""),
                 footer:
-                  escapeHtml(hosted) +
+                  escapeHtml(sender) +
                   (termsUrl ? footLink(termsUrl, "Alpha terms of use") : "") +
                   (privacyUrl ? footLink(privacyUrl, "Privacy notice") : "") +
                   `. ${escapeHtml(why)}`,
